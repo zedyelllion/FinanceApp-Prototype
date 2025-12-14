@@ -1,0 +1,972 @@
+# app.py – Student Finance Assistant (Multi-page + Home AI Chatbot, EN-only)
+
+import streamlit as st
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from datetime import datetime, date, timedelta
+from dateutil.relativedelta import relativedelta
+
+st.set_page_config(page_title="Student Finance Assistant - Final", layout="wide")
+
+# =========================
+# Defaults & Session State
+# =========================
+DEFAULT_CATEGORIES = [
+    "Food - Meals", "Food - Takeout", "Food - Coffee & Snacks",
+    "Groceries & Household", "Study Supplies",
+    "Transportation", "Rent", "Utilities & Internet",
+    "Entertainment & Social", "In-app Purchases",
+    "Digital & Subscriptions", "Clothing & Beauty",
+    "Health & Medical", "Sports & Fitness",
+    "Education & Exams", "Financial Fees",
+    "Other"
+]
+INCOME_CATEGORIES = ["Salary / Internship", "Scholarship / Grant", "Allowance / Family", "Second-hand / Gig Income"]
+
+if "page" not in st.session_state:
+    st.session_state.page = "HOME"
+
+if "df" not in st.session_state:
+    st.session_state.df = pd.DataFrame(columns=["date", "type", "category", "amount", "merchant", "notes"])
+
+if "accounts_df" not in st.session_state:
+    st.session_state.accounts_df = pd.DataFrame(
+        columns=["account_name", "account_type", "balance", "currency", "note", "created_at"]
+    )
+
+if "budgets" not in st.session_state:
+    st.session_state.budgets = {
+        "total_monthly": 2000.0,
+        "by_category": {c: 0.0 for c in DEFAULT_CATEGORIES}
+    }
+
+# New: Manual subscriptions storage
+if "manual_subscriptions" not in st.session_state:
+    st.session_state.manual_subscriptions = pd.DataFrame(
+        columns=["name", "amount", "currency", "billing_cycle", "next_billing_date", "category", "notes", "active"]
+    )
+
+def goto(p): st.session_state.page = p
+
+# =========================
+# Shared UI helpers
+# =========================
+def topbar(title):
+    c = st.columns([6,1])
+    with c[0]: st.subheader(title)
+    with c[1]: st.button("Back to Home", use_container_width=True, on_click=lambda: goto("HOME"))
+
+def card(label, sublabel, key, on_click):
+    with st.container(border=True):
+        st.markdown(f"### {label}")
+        st.caption(sublabel)
+        st.button("Open", key=key, use_container_width=True, on_click=on_click)
+
+# =========================
+# Page: Home (with AI Chatbot)
+# =========================
+def page_home():
+    st.title("📌 Student Finance Assistant - Home")
+    st.caption("Choose a feature to continue.")
+
+    # Check for upcoming subscription reminders
+    show_subscription_reminders()
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        card("🔗 Link Accounts", "Connect or simulate adding accounts (bank/credit/e-wallet)",
+             "home_link_accounts", lambda: goto("LINK_ACCOUNTS"))
+    with c2:
+        card("🧾 Transactions", "Add/view records, CSV import & export",
+             "home_transactions", lambda: goto("TRANSACTIONS"))
+    with c3:
+        card("💸 Budgets", "Set total/category budgets and alerts",
+             "home_budgets", lambda: goto("BUDGETS"))
+
+    c4, c5, c6 = st.columns(3)
+    with c4:
+        card("📝 Subscriptions", "Manage subscriptions & reminders",
+             "home_subs", lambda: goto("SUBSCRIPTIONS"))
+    with c5:
+        card("📊 Analytics", "Charts & trends (pie/burn-down/trend)",
+             "home_analytics", lambda: goto("ANALYTICS"))
+    with c6:
+        card("🤖 AI Center", "AI insights/prediction/chat (showcase)",
+             "home_ai", lambda: goto("AI_CENTER"))
+
+    st.markdown("---")
+    st.markdown("## 🤖 AI Chatbot (Demo)")
+    st.caption("This is a UI-only demo. No real AI model calls are made.")
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    with st.container(border=True):
+        if st.session_state.chat_history:
+            for role, msg in st.session_state.chat_history:
+                if role == "user":
+                    st.chat_message("user").write(msg)
+                else:
+                    st.chat_message("assistant").write(msg)
+
+        user_msg = st.chat_input("Ask the AI finance assistant (e.g., 'How much can I still spend this month?')")
+        if user_msg:
+            st.session_state.chat_history.append(("user", user_msg))
+            fake_reply = (
+                "Based on your budget and this month's spending pace, consider reducing food and "
+                "entertainment by 10% each, and save 20% of the remaining funds."
+            )
+            st.session_state.chat_history.append(("assistant", fake_reply))
+            st.rerun()
+
+# =========================
+# Subscription Reminder System
+# =========================
+def show_subscription_reminders():
+    """Display subscription reminders on home page"""
+    today = date.today()
+    reminder_days = 7  # Show reminders 7 days before billing
+    
+    subs_df = st.session_state.manual_subscriptions
+    if subs_df.empty:
+        return
+    
+    # Filter active subscriptions
+    active_subs = subs_df[subs_df["active"] == True].copy()
+    if active_subs.empty:
+        return
+    
+    # Convert to date type
+    active_subs["next_billing_date"] = pd.to_datetime(active_subs["next_billing_date"]).dt.date
+    
+    # Find upcoming subscriptions
+    upcoming = []
+    for _, row in active_subs.iterrows():
+        days_until = (row["next_billing_date"] - today).days
+        if 0 <= days_until <= reminder_days:
+            upcoming.append({
+                "name": row["name"],
+                "amount": row["amount"],
+                "currency": row["currency"],
+                "days_until": days_until,
+                "billing_date": row["next_billing_date"]
+            })
+    
+    if upcoming:
+        st.warning("🔔 **Subscription Reminders**")
+        for sub in upcoming:
+            if sub["days_until"] == 0:
+                st.error(f"⚠️ **{sub['name']}** - Billing TODAY! Amount: {sub['currency']} {sub['amount']:.2f}")
+            elif sub["days_until"] == 1:
+                st.warning(f"📅 **{sub['name']}** - Billing TOMORROW! Amount: {sub['currency']} {sub['amount']:.2f}")
+            else:
+                st.info(f"📅 **{sub['name']}** - Billing in {sub['days_until']} days ({sub['billing_date']}). Amount: {sub['currency']} {sub['amount']:.2f}")
+
+# =========================
+# Page: Link Accounts
+# =========================
+def page_link_accounts():
+    topbar("🔗 Link Accounts (Simulation)")
+    st.info("This page demonstrates the account linking flow UI. No real bank APIs are called.")
+
+    with st.form("add_account", clear_on_submit=True):
+        c1, c2, c3 = st.columns([2,1,1])
+        with c1: name = st.text_input("Account name (e.g., ICBC Savings, Apple Card)")
+        with c2: a_type = st.selectbox("Account type", ["Bank", "Credit Card", "E-Wallet", "Other"])
+        with c3: currency = st.selectbox("Currency", ["CNY", "USD", "HKD", "EUR"])
+
+        c4, c5 = st.columns([1,2])
+        with c4: balance = st.number_input("Current balance", min_value=0.0, step=100.0, value=0.0)
+        with c5: note = st.text_input("Note (optional)")
+
+        if st.form_submit_button("➕ Simulate Linking & Add"):
+            if not name:
+                st.warning("Please enter an account name.")
+            else:
+                row = pd.DataFrame([{
+                    "account_name": name, "account_type": a_type, "balance": balance,
+                    "currency": currency, "note": note, "created_at": str(date.today())
+                }])
+                st.session_state.accounts_df = pd.concat([st.session_state.accounts_df, row], ignore_index=True)
+                st.success("Account added ✅")
+
+    st.markdown("#### Linked Accounts")
+    if st.session_state.accounts_df.empty:
+        st.caption("No accounts yet. Add one above.")
+    else:
+        st.dataframe(st.session_state.accounts_df, use_container_width=True)
+
+    with st.expander("🔧 Advanced (Placeholder): OAuth-like Bank Authorization"):
+        st.write(
+            "- Step 1: Choose a bank → redirect to provider authorization page\n"
+            "- Step 2: User logs in and grants read access to transactions\n"
+            "- Step 3: Redirect back to this app, show success state\n"
+            "- Step 4: First sync pulls the last 90 days of transactions"
+        )
+
+# =========================
+# Page: Transactions
+# =========================
+def page_transactions():
+    topbar("🧾 Transactions")
+    st.caption("Convention: expenses are **positive**, income is **negative**.")
+
+    with st.sidebar:
+        st.markdown("**📥 Import CSV** (required columns: date, type, category, amount, merchant, notes)")
+        up = st.file_uploader("Choose CSV file", type=["csv"])
+        if up is not None:
+            try:
+                new_df = pd.read_csv(up)
+                new_df["date"] = pd.to_datetime(new_df["date"]).dt.date
+                new_df["amount"] = pd.to_numeric(new_df["amount"])
+                need = {"date", "type", "category", "amount", "merchant", "notes"}
+                if not need.issubset(set(new_df.columns)):
+                    raise ValueError("Missing required columns.")
+                st.session_state.df = new_df.copy()
+                st.success("Import succeeded ✅")
+            except Exception as e:
+                st.error(f"Import failed: {e}")
+
+        st.markdown("---")
+        if not st.session_state.df.empty:
+            st.download_button(
+                "Export current data as CSV",
+                data=st.session_state.df.to_csv(index=False).encode("utf-8"),
+                file_name="finance_data.csv",
+                mime="text/csv"
+            )
+
+    st.markdown("### 🧾 Quick Add")
+    today = date.today()
+    with st.form("add_txn", clear_on_submit=True):
+        c1, c2, c3, c4 = st.columns(4)
+        with c1: d = st.date_input("Date", value=today)
+        with c2: ttype = st.selectbox("Type", ["Expense", "Income"])
+        with c3:
+            cat = st.selectbox("Category", DEFAULT_CATEGORIES if ttype == "Expense" else INCOME_CATEGORIES)
+        with c4: amt = st.number_input("Amount", min_value=0.0, step=1.0)
+        c5, c6 = st.columns(2)
+        with c5: merchant = st.text_input("Merchant/Source (optional)")
+        with c6: notes = st.text_input("Notes (optional)")
+
+        if st.form_submit_button("➕ Add"):
+            if amt == 0:
+                st.warning("Amount cannot be 0.")
+            else:
+                signed = amt if ttype == "Expense" else -amt
+                row = pd.DataFrame([{
+                    "date": d, "type": ttype, "category": cat,
+                    "amount": signed, "merchant": merchant, "notes": notes
+                }])
+                st.session_state.df = pd.concat([st.session_state.df, row], ignore_index=True)
+                st.success("Added ✅")
+
+    st.markdown("### Current Records")
+    st.dataframe(st.session_state.df, use_container_width=True)
+
+# =========================
+# Page: Budgets
+# =========================
+def page_budgets():
+    topbar("💸 Budgets")
+
+    total_budget = st.number_input("Monthly total budget", min_value=0.0, step=100.0,
+                                   value=float(st.session_state.budgets["total_monthly"]))
+    st.session_state.budgets["total_monthly"] = total_budget
+
+    with st.expander("Category budgets (optional)", expanded=False):
+        for c in DEFAULT_CATEGORIES:
+            st.session_state.budgets["by_category"][c] = st.number_input(
+                f"{c}", min_value=0.0, step=50.0,
+                value=float(st.session_state.budgets["by_category"].get(c, 0.0))
+            )
+
+    # Progress for current month
+    today = date.today()
+    month_start = date(today.year, today.month, 1)
+    month_end = month_start + relativedelta(months=1) - timedelta(days=1)
+
+    df = st.session_state.df.copy()
+    if not df.empty:
+        df["date"] = pd.to_datetime(df["date"]).dt.date
+        mdf = df[(df["date"] >= month_start) & (df["date"] <= month_end)]
+    else:
+        mdf = df
+
+    def sum_exp(dfx): return dfx.loc[dfx["amount"] > 0, "amount"].sum()
+    total_spent = sum_exp(mdf) if not mdf.empty else 0.0
+
+    st.markdown("### 📊 Total budget progress")
+    if total_budget > 0:
+        st.progress(min(1.0, total_spent / total_budget))
+        if total_spent > total_budget:
+            st.error("⚠️ Over budget!")
+    else:
+        st.caption("No total budget set.")
+
+    with st.expander("Category budget progress", expanded=False):
+        if not mdf.empty:
+            exp = mdf[mdf["amount"] > 0]
+            by_cat = exp.groupby("category")["amount"].sum().sort_values(ascending=False)
+            for cat_name, spent in by_cat.items():
+                limit = st.session_state.budgets["by_category"].get(cat_name, 0.0)
+                if limit > 0:
+                    st.write(f"**{cat_name}** – Spent ¥{spent:.2f} / Limit ¥{limit:.2f}")
+                    st.progress(min(1.0, spent / limit))
+                    if spent > limit:
+                        st.warning(f"{cat_name} is over budget.")
+                else:
+                    st.write(f"**{cat_name}** – Spent ¥{spent:.2f} (no limit)")
+        else:
+            st.caption("No data this month.")
+
+# =========================
+# Page: Subscriptions (enhanced with manual add & reminders)
+# =========================
+def detect_subscriptions(data: pd.DataFrame):
+    res = []
+    exp = data[(data["amount"] > 0) & (data["merchant"].astype(str).str.len() > 0)].copy()
+    if exp.empty: return res
+    exp["abs_amt"] = exp["amount"]
+    for merchant, g in exp.groupby("merchant"):
+        g = g.sort_values("date")
+        dates = pd.to_datetime(g["date"]).dt.date.values
+        amts = g["abs_amt"].values
+        if len(g) < 3: continue
+        mean_amt = np.mean(amts)
+        if np.std(amts) > 0.05 * mean_amt: continue
+        intervals = np.diff([datetime.combine(d, datetime.min.time()) for d in dates])
+        days = np.array([iv.days for iv in intervals])
+        hits = (days >= 28) & (days <= 32)
+        if hits.sum() >= 2:
+            last = dates[-1]
+            next_charge = last + timedelta(days=int(np.median(days)))
+            res.append({
+                "merchant": merchant, "mean_amount": round(float(mean_amt), 2),
+                "times": int(len(g)), "last_date": str(last), "next_date": str(next_charge)
+            })
+    return res
+
+def page_subscriptions():
+    topbar("📝 Subscriptions")
+    
+    # Tab navigation
+    tab1, tab2, tab3 = st.tabs(["📋 My Subscriptions", "➕ Add Subscription", "🔍 Auto-Detected"])
+    
+    # Tab 1: Display all subscriptions with reminders
+    with tab1:
+        st.markdown("### Your Active Subscriptions")
+        
+        subs_df = st.session_state.manual_subscriptions
+        if subs_df.empty:
+            st.info("No subscriptions added yet. Go to 'Add Subscription' tab to add one.")
+        else:
+            active = subs_df[subs_df["active"] == True].copy()
+            inactive = subs_df[subs_df["active"] == False].copy()
+            
+            if not active.empty:
+                st.markdown("#### ✅ Active Subscriptions")
+                active["next_billing_date"] = pd.to_datetime(active["next_billing_date"]).dt.date
+                
+                for idx, row in active.iterrows():
+                    days_until = (row["next_billing_date"] - date.today()).days
+                    
+                    with st.container(border=True):
+                        col1, col2, col3 = st.columns([3, 2, 1])
+                        
+                        with col1:
+                            st.markdown(f"**{row['name']}**")
+                            st.caption(f"Category: {row['category']}")
+                            if row['notes']:
+                                st.caption(f"Notes: {row['notes']}")
+                        
+                        with col2:
+                            st.write(f"💰 {row['currency']} {row['amount']:.2f}")
+                            st.caption(f"📅 Every {row['billing_cycle']}")
+                            
+                            if days_until < 0:
+                                st.error(f"⚠️ Overdue by {abs(days_until)} days!")
+                            elif days_until == 0:
+                                st.error("🔔 Due TODAY!")
+                            elif days_until <= 7:
+                                st.warning(f"🔔 Due in {days_until} days")
+                            else:
+                                st.info(f"Next: {row['next_billing_date']}")
+                        
+                        with col3:
+                            if st.button("🗑️", key=f"del_{idx}", help="Delete subscription"):
+                                st.session_state.manual_subscriptions = subs_df.drop(idx).reset_index(drop=True)
+                                st.rerun()
+                            
+                            if st.button("⏸️", key=f"pause_{idx}", help="Pause subscription"):
+                                st.session_state.manual_subscriptions.at[idx, "active"] = False
+                                st.rerun()
+                
+                # Calculate total monthly cost
+                monthly_cost = active["amount"].sum()
+                st.markdown(f"**Total Monthly Cost:** ¥{monthly_cost:.2f}")
+            
+            if not inactive.empty:
+                st.markdown("#### ⏸️ Paused Subscriptions")
+                for idx, row in inactive.iterrows():
+                    with st.container(border=True):
+                        col1, col2 = st.columns([4, 1])
+                        with col1:
+                            st.markdown(f"**{row['name']}** - {row['currency']} {row['amount']:.2f} / {row['billing_cycle']}")
+                        with col2:
+                            if st.button("▶️", key=f"resume_{idx}", help="Resume subscription"):
+                                st.session_state.manual_subscriptions.at[idx, "active"] = True
+                                st.rerun()
+    
+    # Tab 2: Add new subscription
+    with tab2:
+        st.markdown("### Add New Subscription")
+        
+        with st.form("add_subscription", clear_on_submit=True):
+            col1, col2 = st.columns(2)
+            
+            with col1:
+                sub_name = st.text_input("Subscription Name*", placeholder="e.g., Netflix, Spotify")
+                sub_amount = st.number_input("Amount*", min_value=0.0, step=1.0, value=0.0)
+                sub_currency = st.selectbox("Currency", ["CNY", "USD", "EUR", "GBP", "HKD"])
+            
+            with col2:
+                sub_cycle = st.selectbox("Billing Cycle*", ["Monthly", "Yearly", "Quarterly", "Weekly"])
+                sub_next_date = st.date_input("Next Billing Date*", value=date.today() + timedelta(days=30))
+                sub_category = st.selectbox("Category", DEFAULT_CATEGORIES)
+            
+            sub_notes = st.text_area("Notes (optional)", placeholder="Add any additional information...")
+            
+            submitted = st.form_submit_button("➕ Add Subscription")
+            
+            if submitted:
+                if not sub_name or sub_amount <= 0:
+                    st.error("Please provide a valid subscription name and amount.")
+                else:
+                    new_sub = pd.DataFrame([{
+                        "name": sub_name,
+                        "amount": sub_amount,
+                        "currency": sub_currency,
+                        "billing_cycle": sub_cycle,
+                        "next_billing_date": sub_next_date,
+                        "category": sub_category,
+                        "notes": sub_notes,
+                        "active": True
+                    }])
+                    st.session_state.manual_subscriptions = pd.concat(
+                        [st.session_state.manual_subscriptions, new_sub], 
+                        ignore_index=True
+                    )
+                    st.success(f"✅ Subscription '{sub_name}' added successfully!")
+                    st.rerun()
+    
+    # Tab 3: Auto-detected subscriptions
+    with tab3:
+        st.markdown("### Auto-Detected Subscriptions from Transactions")
+        df = st.session_state.df.copy()
+        subs = detect_subscriptions(df) if not df.empty else []
+        
+        if subs:
+            st.success("Potential subscriptions detected from your transaction history:")
+            detected_df = pd.DataFrame(subs)
+            st.dataframe(detected_df, use_container_width=True)
+            
+            st.info("💡 Tip: You can manually add these to your subscription list in the 'Add Subscription' tab for better tracking and reminders.")
+        else:
+            st.caption("No potential subscriptions detected from transaction history. Need at least 3 similar recurring payments.")
+        
+        st.markdown("### 🤖 AI subscription optimization (demo)")
+        st.write("- Netflix: No activity in the last 30 days → consider pausing.\n"
+                 "- iCloud+: Low storage usage → consider downgrading.")
+
+# =========================
+# Page: Analytics (charts)
+# =========================
+def page_analytics():
+    topbar("📊 Analytics")
+    today = date.today()
+    start = date(today.year, today.month, 1)
+    end = start + relativedelta(months=1) - timedelta(days=1)
+
+    df = st.session_state.df.copy()
+    if df.empty:
+        st.caption("No data.")
+        return
+    df["date"] = pd.to_datetime(df["date"]).dt.date
+    mdf = df[(df["date"] >= start) & (df["date"] <= end)]
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.subheader("Category share (pie)")
+        exp = mdf[mdf["amount"] > 0]
+        if exp.empty:
+            st.caption("No expenses this month.")
+        else:
+            pie = exp.groupby("category")["amount"].sum().reset_index()
+            fig, ax = plt.subplots()
+            ax.pie(pie["amount"], labels=pie["category"], autopct="%1.1f%%", startangle=90)
+            ax.axis('equal'); st.pyplot(fig)
+
+    with c2:
+        st.subheader("Daily spend & cumulative vs. ideal")
+        exp = mdf[mdf["amount"] > 0]
+        if exp.empty:
+            st.caption("No expenses this month.")
+        else:
+            daily = exp.groupby("date")["amount"].sum().reindex(
+                pd.date_range(start, end), fill_value=0.0
+            )
+            cum = daily.cumsum()
+            total_budget = st.session_state.budgets["total_monthly"]
+            ideal_daily = 0 if total_budget == 0 else total_budget / len(daily)
+            ideal = pd.Series([ideal_daily] * len(daily), index=daily.index).cumsum()
+            fig2, ax2 = plt.subplots()
+            ax2.bar(daily.index, daily.values)
+            ax2.plot(cum.index, cum.values, label="Cumulative spend")
+            if total_budget > 0:
+                ax2.plot(ideal.index, ideal.values, linestyle="--", label="Ideal line")
+            ax2.set_xlabel("Date"); ax2.set_ylabel("Amount"); ax2.legend()
+            st.pyplot(fig2)
+
+# =========================
+# Page: AI Center (showcase)
+# =========================
+def page_ai_center():
+    topbar("🤖 AI Center (Showcase)")
+    st.info("This page shows 'AI-era' UI elements only. No real inference behind them.")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("### 💬 Behavioral insights (example)")
+        st.write("- Entertainment share is ~15% higher than peer average.\n"
+                 "- Takeout share ~68%. Preparing lunch could save ~¥200/month.\n"
+                 "- 2 unusual transactions flagged. Please verify.")
+    with c2:
+        st.markdown("### 🎯 Strategy suggestions (example)")
+        st.write("- Suggest lowering next month's budget by 10%.\n"
+                 "- Set an emergency fund target: 2× current monthly expense.\n"
+                 "- Enable 'AI Daily Brief' for bite-size tips.")
+
+    st.markdown("### 📈 AI-predicted spending trend (mock)")
+    future_days = np.arange(1, 31)
+    fake = np.linspace(50, 200, 30) + np.random.normal(0, 10, 30)
+    trend = np.poly1d(np.polyfit(future_days, fake, 1))
+    fig, ax = plt.subplots()
+    ax.plot(future_days, fake, label="Predicted daily spend (mock)")
+    ax.plot(future_days, trend(future_days), 'r--', label="Trendline")
+    ax.set_xlabel("Days ahead"); ax.set_ylabel("Estimated spend"); ax.legend()
+    st.pyplot(fig)
+
+# =========================
+# Router
+# =========================
+route = st.session_state.page
+if route == "HOME": page_home()
+elif route == "LINK_ACCOUNTS": page_link_accounts()
+elif route == "TRANSACTIONS": page_transactions()
+elif route == "BUDGETS": page_budgets()
+elif route == "SUBSCRIPTIONS": page_subscriptions()
+elif route == "ANALYTICS": page_analytics()
+elif route == "AI_CENTER": page_ai_center(# app.py — Student Finance Assistant (Multi-page + Home AI Chatbot, EN-only)
+
+import streamlit as st
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from datetime import datetime, date, timedelta
+from dateutil.relativedelta import relativedelta
+
+st.set_page_config(page_title="Student Finance Assistant - Final", layout="wide")
+
+# =========================
+# Defaults & Session State
+# =========================
+DEFAULT_CATEGORIES = [
+    "Food - Meals", "Food - Takeout", "Food - Coffee & Snacks",
+    "Groceries & Household", "Study Supplies",
+    "Transportation", "Rent", "Utilities & Internet",
+    "Entertainment & Social", "In-app Purchases",
+    "Digital & Subscriptions", "Clothing & Beauty",
+    "Health & Medical", "Sports & Fitness",
+    "Education & Exams", "Financial Fees",
+    "Other"
+]
+INCOME_CATEGORIES = ["Salary / Internship", "Scholarship / Grant", "Allowance / Family", "Second-hand / Gig Income"]
+
+if "page" not in st.session_state:
+    st.session_state.page = "HOME"
+
+if "df" not in st.session_state:
+    st.session_state.df = pd.DataFrame(columns=["date", "type", "category", "amount", "merchant", "notes"])
+
+if "accounts_df" not in st.session_state:
+    st.session_state.accounts_df = pd.DataFrame(
+        columns=["account_name", "account_type", "balance", "currency", "note", "created_at"]
+    )
+
+if "budgets" not in st.session_state:
+    st.session_state.budgets = {
+        "total_monthly": 2000.0,
+        "by_category": {c: 0.0 for c in DEFAULT_CATEGORIES}
+    }
+
+def goto(p): st.session_state.page = p
+
+# =========================
+# Shared UI helpers
+# =========================
+def topbar(title):
+    c = st.columns([6,1])
+    with c[0]: st.subheader(title)
+    with c[1]: st.button("Back to Home", use_container_width=True, on_click=lambda: goto("HOME"))
+
+def card(label, sublabel, key, on_click):
+    with st.container(border=True):
+        st.markdown(f"### {label}")
+        st.caption(sublabel)
+        st.button("Open", key=key, use_container_width=True, on_click=on_click)
+
+# =========================
+# Page: Home (with AI Chatbot)
+# =========================
+def page_home():
+    st.title("📌 Student Finance Assistant - Home")
+    st.caption("Choose a feature to continue.")
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        card("🔗 Link Accounts", "Connect or simulate adding accounts (bank/credit/e-wallet)",
+             "home_link_accounts", lambda: goto("LINK_ACCOUNTS"))
+    with c2:
+        card("🧾 Transactions", "Add/view records, CSV import & export",
+             "home_transactions", lambda: goto("TRANSACTIONS"))
+    with c3:
+        card("💸 Budgets", "Set total/category budgets and alerts",
+             "home_budgets", lambda: goto("BUDGETS"))
+
+    c4, c5, c6 = st.columns(3)
+    with c4:
+        card("🔁 Subscriptions", "Detect & manage subscriptions (demo)",
+             "home_subs", lambda: goto("SUBSCRIPTIONS"))
+    with c5:
+        card("📊 Analytics", "Charts & trends (pie/burn-down/trend)",
+             "home_analytics", lambda: goto("ANALYTICS"))
+    with c6:
+        card("🤖 AI Center", "AI insights/prediction/chat (showcase)",
+             "home_ai", lambda: goto("AI_CENTER"))
+
+    st.markdown("---")
+    st.markdown("## 🤖 AI Chatbot (Demo)")
+    st.caption("This is a UI-only demo. No real AI model calls are made.")
+
+    if "chat_history" not in st.session_state:
+        st.session_state.chat_history = []
+
+    with st.container(border=True):
+        if st.session_state.chat_history:
+            for role, msg in st.session_state.chat_history:
+                if role == "user":
+                    st.chat_message("user").write(msg)
+                else:
+                    st.chat_message("assistant").write(msg)
+
+        user_msg = st.chat_input("Ask the AI finance assistant (e.g., 'How much can I still spend this month?')")
+        if user_msg:
+            st.session_state.chat_history.append(("user", user_msg))
+            fake_reply = (
+                "Based on your budget and this month's spending pace, consider reducing food and "
+                "entertainment by 10% each, and save 20% of the remaining funds."
+            )
+            st.session_state.chat_history.append(("assistant", fake_reply))
+            st.rerun()
+
+# =========================
+# Page: Link Accounts
+# =========================
+def page_link_accounts():
+    topbar("🔗 Link Accounts (Simulation)")
+    st.info("This page demonstrates the account linking flow UI. No real bank APIs are called.")
+
+    with st.form("add_account", clear_on_submit=True):
+        c1, c2, c3 = st.columns([2,1,1])
+        with c1: name = st.text_input("Account name (e.g., ICBC Savings, Apple Card)")
+        with c2: a_type = st.selectbox("Account type", ["Bank", "Credit Card", "E-Wallet", "Other"])
+        with c3: currency = st.selectbox("Currency", ["CNY", "USD", "HKD", "EUR"])
+
+        c4, c5 = st.columns([1,2])
+        with c4: balance = st.number_input("Current balance", min_value=0.0, step=100.0, value=0.0)
+        with c5: note = st.text_input("Note (optional)")
+
+        if st.form_submit_button("➕ Simulate Linking & Add"):
+            if not name:
+                st.warning("Please enter an account name.")
+            else:
+                row = pd.DataFrame([{
+                    "account_name": name, "account_type": a_type, "balance": balance,
+                    "currency": currency, "note": note, "created_at": str(date.today())
+                }])
+                st.session_state.accounts_df = pd.concat([st.session_state.accounts_df, row], ignore_index=True)
+                st.success("Account added ✅")
+
+    st.markdown("#### Linked Accounts")
+    if st.session_state.accounts_df.empty:
+        st.caption("No accounts yet. Add one above.")
+    else:
+        st.dataframe(st.session_state.accounts_df, use_container_width=True)
+
+    with st.expander("🔧 Advanced (Placeholder): OAuth-like Bank Authorization"):
+        st.write(
+            "- Step 1: Choose a bank → redirect to provider authorization page\n"
+            "- Step 2: User logs in and grants read access to transactions\n"
+            "- Step 3: Redirect back to this app, show success state\n"
+            "- Step 4: First sync pulls the last 90 days of transactions"
+        )
+
+# =========================
+# Page: Transactions
+# =========================
+def page_transactions():
+    topbar("🧾 Transactions")
+    st.caption("Convention: expenses are **positive**, income is **negative**.")
+
+    with st.sidebar:
+        st.markdown("**📥 Import CSV** (required columns: date, type, category, amount, merchant, notes)")
+        up = st.file_uploader("Choose CSV file", type=["csv"])
+        if up is not None:
+            try:
+                new_df = pd.read_csv(up)
+                new_df["date"] = pd.to_datetime(new_df["date"]).dt.date
+                new_df["amount"] = pd.to_numeric(new_df["amount"])
+                need = {"date", "type", "category", "amount", "merchant", "notes"}
+                if not need.issubset(set(new_df.columns)):
+                    raise ValueError("Missing required columns.")
+                st.session_state.df = new_df.copy()
+                st.success("Import succeeded ✅")
+            except Exception as e:
+                st.error(f"Import failed: {e}")
+
+        st.markdown("---")
+        if not st.session_state.df.empty:
+            st.download_button(
+                "Export current data as CSV",
+                data=st.session_state.df.to_csv(index=False).encode("utf-8"),
+                file_name="finance_data.csv",
+                mime="text/csv"
+            )
+
+    st.markdown("### 🧾 Quick Add")
+    today = date.today()
+    with st.form("add_txn", clear_on_submit=True):
+        c1, c2, c3, c4 = st.columns(4)
+        with c1: d = st.date_input("Date", value=today)
+        with c2: ttype = st.selectbox("Type", ["Expense", "Income"])
+        with c3:
+            cat = st.selectbox("Category", DEFAULT_CATEGORIES if ttype == "Expense" else INCOME_CATEGORIES)
+        with c4: amt = st.number_input("Amount", min_value=0.0, step=1.0)
+        c5, c6 = st.columns(2)
+        with c5: merchant = st.text_input("Merchant/Source (optional)")
+        with c6: notes = st.text_input("Notes (optional)")
+
+        if st.form_submit_button("➕ Add"):
+            if amt == 0:
+                st.warning("Amount cannot be 0.")
+            else:
+                signed = amt if ttype == "Expense" else -amt
+                row = pd.DataFrame([{
+                    "date": d, "type": ttype, "category": cat,
+                    "amount": signed, "merchant": merchant, "notes": notes
+                }])
+                st.session_state.df = pd.concat([st.session_state.df, row], ignore_index=True)
+                st.success("Added ✅")
+
+    st.markdown("### Current Records")
+    st.dataframe(st.session_state.df, use_container_width=True)
+
+# =========================
+# Page: Budgets
+# =========================
+def page_budgets():
+    topbar("💸 Budgets")
+
+    total_budget = st.number_input("Monthly total budget", min_value=0.0, step=100.0,
+                                   value=float(st.session_state.budgets["total_monthly"]))
+    st.session_state.budgets["total_monthly"] = total_budget
+
+    with st.expander("Category budgets (optional)", expanded=False):
+        for c in DEFAULT_CATEGORIES:
+            st.session_state.budgets["by_category"][c] = st.number_input(
+                f"{c}", min_value=0.0, step=50.0,
+                value=float(st.session_state.budgets["by_category"].get(c, 0.0))
+            )
+
+    # Progress for current month
+    today = date.today()
+    month_start = date(today.year, today.month, 1)
+    month_end = month_start + relativedelta(months=1) - timedelta(days=1)
+
+    df = st.session_state.df.copy()
+    if not df.empty:
+        df["date"] = pd.to_datetime(df["date"]).dt.date
+        mdf = df[(df["date"] >= month_start) & (df["date"] <= month_end)]
+    else:
+        mdf = df
+
+    def sum_exp(dfx): return dfx.loc[dfx["amount"] > 0, "amount"].sum()
+    total_spent = sum_exp(mdf) if not mdf.empty else 0.0
+
+    st.markdown("### 📊 Total budget progress")
+    if total_budget > 0:
+        st.progress(min(1.0, total_spent / total_budget))
+        if total_spent > total_budget:
+            st.error("⚠️ Over budget!")
+    else:
+        st.caption("No total budget set.")
+
+    with st.expander("Category budget progress", expanded=False):
+        if not mdf.empty:
+            exp = mdf[mdf["amount"] > 0]
+            by_cat = exp.groupby("category")["amount"].sum().sort_values(ascending=False)
+            for cat_name, spent in by_cat.items():
+                limit = st.session_state.budgets["by_category"].get(cat_name, 0.0)
+                if limit > 0:
+                    st.write(f"**{cat_name}** — Spent ¥{spent:.2f} / Limit ¥{limit:.2f}")
+                    st.progress(min(1.0, spent / limit))
+                    if spent > limit:
+                        st.warning(f"{cat_name} is over budget.")
+                else:
+                    st.write(f"**{cat_name}** — Spent ¥{spent:.2f} (no limit)")
+        else:
+            st.caption("No data this month.")
+
+# =========================
+# Page: Subscriptions (simple detector)
+# =========================
+def detect_subscriptions(data: pd.DataFrame):
+    res = []
+    exp = data[(data["amount"] > 0) & (data["merchant"].astype(str).str.len() > 0)].copy()
+    if exp.empty: return res
+    exp["abs_amt"] = exp["amount"]
+    for merchant, g in exp.groupby("merchant"):
+        g = g.sort_values("date")
+        dates = pd.to_datetime(g["date"]).dt.date.values
+        amts = g["abs_amt"].values
+        if len(g) < 3: continue
+        mean_amt = np.mean(amts)
+        if np.std(amts) > 0.05 * mean_amt: continue
+        intervals = np.diff([datetime.combine(d, datetime.min.time()) for d in dates])
+        days = np.array([iv.days for iv in intervals])
+        hits = (days >= 28) & (days <= 32)
+        if hits.sum() >= 2:
+            last = dates[-1]
+            next_charge = last + timedelta(days=int(np.median(days)))
+            res.append({
+                "merchant": merchant, "mean_amount": round(float(mean_amt), 2),
+                "times": int(len(g)), "last_date": str(last), "next_date": str(next_charge)
+            })
+    return res
+
+def page_subscriptions():
+    topbar("🔁 Subscriptions")
+    df = st.session_state.df.copy()
+    subs = detect_subscriptions(df) if not df.empty else []
+    if subs:
+        st.success("Potential subscriptions detected:")
+        st.dataframe(pd.DataFrame(subs), use_container_width=True)
+    else:
+        st.caption("No potential subscriptions detected.")
+
+    st.markdown("### 🤖 AI subscription optimization (demo)")
+    st.write("- Netflix: No activity in the last 30 days → consider pausing.\n"
+             "- iCloud+: Low storage usage → consider downgrading.")
+
+# =========================
+# Page: Analytics (charts)
+# =========================
+def page_analytics():
+    topbar("📊 Analytics")
+    today = date.today()
+    start = date(today.year, today.month, 1)
+    end = start + relativedelta(months=1) - timedelta(days=1)
+
+    df = st.session_state.df.copy()
+    if df.empty:
+        st.caption("No data.")
+        return
+    df["date"] = pd.to_datetime(df["date"]).dt.date
+    mdf = df[(df["date"] >= start) & (df["date"] <= end)]
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.subheader("Category share (pie)")
+        exp = mdf[mdf["amount"] > 0]
+        if exp.empty:
+            st.caption("No expenses this month.")
+        else:
+            pie = exp.groupby("category")["amount"].sum().reset_index()
+            fig, ax = plt.subplots()
+            ax.pie(pie["amount"], labels=pie["category"], autopct="%1.1f%%", startangle=90)
+            ax.axis('equal'); st.pyplot(fig)
+
+    with c2:
+        st.subheader("Daily spend & cumulative vs. ideal")
+        exp = mdf[mdf["amount"] > 0]
+        if exp.empty:
+            st.caption("No expenses this month.")
+        else:
+            daily = exp.groupby("date")["amount"].sum().reindex(
+                pd.date_range(start, end), fill_value=0.0
+            )
+            cum = daily.cumsum()
+            total_budget = st.session_state.budgets["total_monthly"]
+            ideal_daily = 0 if total_budget == 0 else total_budget / len(daily)
+            ideal = pd.Series([ideal_daily] * len(daily), index=daily.index).cumsum()
+            fig2, ax2 = plt.subplots()
+            ax2.bar(daily.index, daily.values)
+            ax2.plot(cum.index, cum.values, label="Cumulative spend")
+            if total_budget > 0:
+                ax2.plot(ideal.index, ideal.values, linestyle="--", label="Ideal line")
+            ax2.set_xlabel("Date"); ax2.set_ylabel("Amount"); ax2.legend()
+            st.pyplot(fig2)
+
+# =========================
+# Page: AI Center (showcase)
+# =========================
+def page_ai_center():
+    topbar("🤖 AI Center (Showcase)")
+    st.info("This page shows 'AI-era' UI elements only. No real inference behind them.")
+
+    c1, c2 = st.columns(2)
+    with c1:
+        st.markdown("### 💬 Behavioral insights (example)")
+        st.write("- Entertainment share is ~15% higher than peer average.\n"
+                 "- Takeout share ~68%. Preparing lunch could save ~¥200/month.\n"
+                 "- 2 unusual transactions flagged. Please verify.")
+    with c2:
+        st.markdown("### 🎯 Strategy suggestions (example)")
+        st.write("- Suggest lowering next month's budget by 10%.\n"
+                 "- Set an emergency fund target: 2× current monthly expense.\n"
+                 "- Enable 'AI Daily Brief' for bite-size tips.")
+
+    st.markdown("### 📈 AI-predicted spending trend (mock)")
+    future_days = np.arange(1, 31)
+    fake = np.linspace(50, 200, 30) + np.random.normal(0, 10, 30)
+    trend = np.poly1d(np.polyfit(future_days, fake, 1))
+    fig, ax = plt.subplots()
+    ax.plot(future_days, fake, label="Predicted daily spend (mock)")
+    ax.plot(future_days, trend(future_days), 'r--', label="Trendline")
+    ax.set_xlabel("Days ahead"); ax.set_ylabel("Estimated spend"); ax.legend()
+    st.pyplot(fig)
+
+# =========================
+# Router
+# =========================
+route = st.session_state.page
+if route == "HOME": page_home()
+elif route == "LINK_ACCOUNTS": page_link_accounts()
+elif route == "TRANSACTIONS": page_transactions()
+elif route == "BUDGETS": page_budgets()
+elif route == "SUBSCRIPTIONS": page_subscriptions()
+elif route == "ANALYTICS": page_analytics()
+elif route == "AI_CENTER": page_ai_center()
+

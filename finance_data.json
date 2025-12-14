@@ -1,0 +1,1137 @@
+{
+  "transactions": [
+    {
+      "date": "2025-09-20",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 21.38,
+      "merchant": "McDonald's",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-10-29",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 24.16,
+      "merchant": "Local Restaurant",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-23",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 9.29,
+      "merchant": "Starbucks",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-06",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 24.38,
+      "merchant": "Uber Eats",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-12",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 19.89,
+      "merchant": "DoorDash",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-29",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 19.31,
+      "merchant": "Subway",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-12",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 15.28,
+      "merchant": "DoorDash",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-10-31",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 22.11,
+      "merchant": "DoorDash",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-22",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 23.75,
+      "merchant": "Uber Eats",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-14",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 34.99,
+      "merchant": "Uber Eats",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-15",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 8.95,
+      "merchant": "Starbucks",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-28",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 16.68,
+      "merchant": "Uber Eats",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-07",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 26.91,
+      "merchant": "Starbucks",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-28",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 16.86,
+      "merchant": "Local Restaurant",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-09",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 12.56,
+      "merchant": "Local Restaurant",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-08",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 28.81,
+      "merchant": "Local Restaurant",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-28",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 20.53,
+      "merchant": "McDonald's",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-06",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 15.05,
+      "merchant": "McDonald's",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-22",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 34.09,
+      "merchant": "Starbucks",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-05",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 23.35,
+      "merchant": "Subway",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-09-22",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 17.54,
+      "merchant": "DoorDash",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-10",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 10.14,
+      "merchant": "Subway",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-23",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 28.28,
+      "merchant": "Local Restaurant",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-17",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 12.53,
+      "merchant": "Starbucks",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-15",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 34.05,
+      "merchant": "DoorDash",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-09-24",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 101.32,
+      "merchant": "Amazon",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-03",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 82.54,
+      "merchant": "Walmart",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-11-24",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 21.47,
+      "merchant": "Amazon",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-28",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 82.63,
+      "merchant": "Walmart",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-11",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 117.69,
+      "merchant": "CVS",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-24",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 36.39,
+      "merchant": "Target",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-12-07",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 118.45,
+      "merchant": "H&M",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-10-05",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 80.07,
+      "merchant": "Target",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-10-23",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 65.47,
+      "merchant": "Walmart",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-07",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 39.52,
+      "merchant": "Target",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-12",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 21.52,
+      "merchant": "Amazon",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-12-07",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 29.61,
+      "merchant": "CVS",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-01",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 25.95,
+      "merchant": "Bar",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-09-14",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 17.62,
+      "merchant": "Museum",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-04",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 73.35,
+      "merchant": "Concert",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-11-20",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 21.8,
+      "merchant": "Museum",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-26",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 48.72,
+      "merchant": "Game Night",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-12-02",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 75.36,
+      "merchant": "Game Night",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-15",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 23.45,
+      "merchant": "Cinema",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-04",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 66.4,
+      "merchant": "Concert",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-10-06",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 54.29,
+      "merchant": "Concert",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-13",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 73.29,
+      "merchant": "Cinema",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-16",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 23.33,
+      "merchant": "Uber",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-19",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 16.18,
+      "merchant": "Uber",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-27",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 6.59,
+      "merchant": "Gas Station",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-14",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 12.75,
+      "merchant": "Bus",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-09",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 27.02,
+      "merchant": "Metro",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-09-17",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 5.5,
+      "merchant": "Lyft",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-10-12",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 17.82,
+      "merchant": "Lyft",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-29",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 7.45,
+      "merchant": "Gas Station",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-05",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 12.19,
+      "merchant": "Metro",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-18",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 17.25,
+      "merchant": "Uber",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-14",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 19.95,
+      "merchant": "Lyft",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-11-26",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 25.74,
+      "merchant": "Gas Station",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-05",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 25.84,
+      "merchant": "Metro",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-19",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 24.81,
+      "merchant": "Gas Station",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-02",
+      "type": "Expense",
+      "category": "Transportation",
+      "amount": 5.3,
+      "merchant": "Metro",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-09-12",
+      "type": "Expense",
+      "category": "Education",
+      "amount": 131.29,
+      "merchant": "Bookstore",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-08",
+      "type": "Expense",
+      "category": "Education",
+      "amount": 145.29,
+      "merchant": "Amazon Books",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-08",
+      "type": "Expense",
+      "category": "Education",
+      "amount": 44.48,
+      "merchant": "Course Fee",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-12",
+      "type": "Expense",
+      "category": "Education",
+      "amount": 144.33,
+      "merchant": "Library",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-15",
+      "type": "Expense",
+      "category": "Education",
+      "amount": 82.75,
+      "merchant": "Amazon Books",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-12",
+      "type": "Expense",
+      "category": "Fitness",
+      "amount": 41.48,
+      "merchant": "Yoga Class",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-27",
+      "type": "Expense",
+      "category": "Fitness",
+      "amount": 96.12,
+      "merchant": "Sports Store",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-16",
+      "type": "Expense",
+      "category": "Fitness",
+      "amount": 79.27,
+      "merchant": "Sports Store",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-09-16",
+      "type": "Expense",
+      "category": "Fitness",
+      "amount": 54.04,
+      "merchant": "Yoga Class",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-13",
+      "type": "Expense",
+      "category": "Rent & Utilities",
+      "amount": 771.37,
+      "merchant": "Electric Company",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-24",
+      "type": "Expense",
+      "category": "Rent & Utilities",
+      "amount": 824.08,
+      "merchant": "Electric Company",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-09-24",
+      "type": "Expense",
+      "category": "Rent & Utilities",
+      "amount": 882.48,
+      "merchant": "Internet Provider",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-11-20",
+      "type": "Expense",
+      "category": "Rent & Utilities",
+      "amount": 910.27,
+      "merchant": "Electric Company",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-25",
+      "type": "Expense",
+      "category": "Rent & Utilities",
+      "amount": 845.36,
+      "merchant": "Landlord",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-13",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 46.54,
+      "merchant": "Various",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-21",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 22.04,
+      "merchant": "Various",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-08",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 33.23,
+      "merchant": "Miscellaneous",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-12-06",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 49.49,
+      "merchant": "Random",
+      "notes": "Monthly bill"
+    },
+    {
+      "date": "2025-12-02",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 29.85,
+      "merchant": "Miscellaneous",
+      "notes": "Regular expense"
+    },
+    {
+      "date": "2025-11-22",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 10.96,
+      "merchant": "Random",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-03",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 25.19,
+      "merchant": "Miscellaneous",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-29",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 51.07,
+      "merchant": "Miscellaneous",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-05",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 24.99,
+      "merchant": "Planet Fitness",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-05",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 24.99,
+      "merchant": "Planet Fitness",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-05",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 24.99,
+      "merchant": "Planet Fitness",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-12",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 7.99,
+      "merchant": "Hulu",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-12",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 7.99,
+      "merchant": "Hulu",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-12",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 7.99,
+      "merchant": "Hulu",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-20",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 11.99,
+      "merchant": "Dropbox Plus",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-20",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 11.99,
+      "merchant": "Dropbox Plus",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-20",
+      "type": "Expense",
+      "category": "Other",
+      "amount": 11.99,
+      "merchant": "Dropbox Plus",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-17",
+      "type": "Expense",
+      "category": "Shopping",
+      "amount": 380.5,
+      "merchant": "Whole Foods",
+      "notes": "Party supplies"
+    },
+    {
+      "date": "2025-10-26",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 180.0,
+      "merchant": "Fancy Restaurant",
+      "notes": "Birthday dinner"
+    },
+    {
+      "date": "2025-12-02",
+      "type": "Expense",
+      "category": "Entertainment",
+      "amount": 250.0,
+      "merchant": "Concert Tickets",
+      "notes": "Special event"
+    },
+    {
+      "date": "2025-10-01",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -783.48,
+      "merchant": "Family Support",
+      "notes": "Monthly income"
+    },
+    {
+      "date": "2025-10-26",
+      "type": "Income",
+      "category": "Salary / Internship",
+      "amount": -1471.49,
+      "merchant": "Internship",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-10-18",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -434.8,
+      "merchant": "Parents",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-25",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -570.06,
+      "merchant": "Family Support",
+      "notes": "Monthly income"
+    },
+    {
+      "date": "2025-10-20",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -449.08,
+      "merchant": "Parents",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-09-28",
+      "type": "Income",
+      "category": "Scholarship / Grant",
+      "amount": -885.38,
+      "merchant": "Research Grant",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-26",
+      "type": "Income",
+      "category": "Other Income",
+      "amount": -152.82,
+      "merchant": "Online Sales",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-23",
+      "type": "Income",
+      "category": "Other Income",
+      "amount": -184.88,
+      "merchant": "Tutoring",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-03",
+      "type": "Income",
+      "category": "Salary / Internship",
+      "amount": -1048.58,
+      "merchant": "Part-time Job",
+      "notes": "Monthly income"
+    },
+    {
+      "date": "2025-09-13",
+      "type": "Income",
+      "category": "Scholarship / Grant",
+      "amount": -1191.7,
+      "merchant": "University Scholarship",
+      "notes": "Monthly income"
+    },
+    {
+      "date": "2025-10-30",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -586.31,
+      "merchant": "Family Support",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-02",
+      "type": "Income",
+      "category": "Other Income",
+      "amount": -134.12,
+      "merchant": "Freelance",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-01",
+      "type": "Income",
+      "category": "Other Income",
+      "amount": -209.5,
+      "merchant": "Tutoring",
+      "notes": ""
+    },
+    {
+      "date": "2025-09-16",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -639.39,
+      "merchant": "Family Support",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-24",
+      "type": "Income",
+      "category": "Scholarship / Grant",
+      "amount": -939.44,
+      "merchant": "University Scholarship",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-29",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -648.32,
+      "merchant": "Parents",
+      "notes": "Extra income"
+    },
+    {
+      "date": "2025-11-15",
+      "type": "Income",
+      "category": "Salary / Internship",
+      "amount": -1210.18,
+      "merchant": "Internship",
+      "notes": "Monthly income"
+    },
+    {
+      "date": "2025-10-09",
+      "type": "Income",
+      "category": "Other Income",
+      "amount": -248.22,
+      "merchant": "Freelance",
+      "notes": ""
+    },
+    {
+      "date": "2025-10-16",
+      "type": "Income",
+      "category": "Allowance / Family",
+      "amount": -628.21,
+      "merchant": "Parents",
+      "notes": ""
+    },
+    {
+      "date": "2025-11-03",
+      "type": "Income",
+      "category": "Scholarship / Grant",
+      "amount": -1188.58,
+      "merchant": "University Scholarship",
+      "notes": "Monthly income"
+    },
+    {
+      "date": "2025-12-10",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 380.0,
+      "merchant": "malatang",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-10",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 15.0,
+      "merchant": "Poki",
+      "notes": ""
+    },
+    {
+      "date": "2025-12-10",
+      "type": "Expense",
+      "category": "Food & Dining",
+      "amount": 400.0,
+      "merchant": "Malatang",
+      "notes": ""
+    }
+  ],
+  "accounts": [
+    {
+      "account_name": "Chase Checking",
+      "account_type": "Bank",
+      "balance": 3250.5,
+      "currency": "USD",
+      "note": "Main checking account",
+      "created_at": "2024-09-01"
+    },
+    {
+      "account_name": "Discover Credit Card",
+      "account_type": "Credit Card",
+      "balance": 850.0,
+      "currency": "USD",
+      "note": "Credit limit: $5,000",
+      "created_at": "2024-09-15"
+    },
+    {
+      "account_name": "Venmo",
+      "account_type": "E-Wallet",
+      "balance": 245.8,
+      "currency": "USD",
+      "note": "For quick payments",
+      "created_at": "2024-10-01"
+    },
+    {
+      "account_name": "PayPal",
+      "account_type": "E-Wallet",
+      "balance": 567.3,
+      "currency": "USD",
+      "note": "Online payments",
+      "created_at": "2024-10-01"
+    },
+    {
+      "account_name": "Doordash",
+      "account_type": "Other",
+      "balance": 800.0,
+      "currency": "USD",
+      "note": "",
+      "created_at": "2025-12-10"
+    },
+    {
+      "account_name": "uber",
+      "account_type": "Bank",
+      "balance": 0.0,
+      "currency": "USD",
+      "note": "",
+      "created_at": "2025-12-10"
+    }
+  ],
+  "budgets": {
+    "total_monthly": 2000.0,
+    "by_category": {
+      "Food & Dining": 500.0,
+      "Shopping": 300.0,
+      "Entertainment": 200.0,
+      "Transportation": 200.0,
+      "Education": 150.0,
+      "Fitness": 150.0,
+      "Rent & Utilities": 0.0,
+      "Other": 200.0,
+      "Pet Care": 0.0
+    }
+  },
+  "subscriptions": [
+    {
+      "name": "Netflix Premium",
+      "amount": 15.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-19",
+      "start_date": "2023-06-15",
+      "category": "Entertainment",
+      "notes": "Family plan",
+      "active": true
+    },
+    {
+      "name": "Spotify Student",
+      "amount": 5.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-24",
+      "start_date": "2024-03-01",
+      "category": "Entertainment",
+      "notes": "Student discount",
+      "active": true
+    },
+    {
+      "name": "iCloud+ 200GB",
+      "amount": 2.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-29",
+      "start_date": "2023-09-20",
+      "category": "Other",
+      "notes": "Photo storage",
+      "active": true
+    },
+    {
+      "name": "Adobe Creative Cloud",
+      "amount": 54.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-14",
+      "start_date": "2024-01-10",
+      "category": "Education",
+      "notes": "For design",
+      "active": true
+    },
+    {
+      "name": "LA Fitness",
+      "amount": 49.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2026-01-03",
+      "start_date": "2024-07-01",
+      "category": "Fitness",
+      "notes": "24-hour access",
+      "active": true
+    },
+    {
+      "name": "Amazon Prime Student",
+      "amount": 7.49,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-21",
+      "start_date": "2024-08-01",
+      "category": "Shopping",
+      "notes": "Free shipping",
+      "active": true
+    },
+    {
+      "name": "Dropbox Plus",
+      "amount": 11.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-20",
+      "start_date": "2025-12-20",
+      "category": "Other",
+      "notes": "Auto-detected",
+      "active": true
+    },
+    {
+      "name": "Dropbox Plus",
+      "amount": 11.99,
+      "currency": "USD",
+      "billing_cycle": "Monthly",
+      "next_billing_date": "2025-12-20",
+      "start_date": "2025-12-20",
+      "category": "Other",
+      "notes": "Auto-detected",
+      "active": true
+    }
+  ],
+  "chat_history": [
+    [
+      "user",
+      "How much have I spent this month?"
+    ],
+    [
+      "assistant",
+      "This month (December 2025), you've spent **$1429.02** so far."
+    ]
+  ],
+  "custom_categories": [
+    "Pet Care"
+  ],
+  "hidden_categories": [
+    "Rent & Utilities"
+  ],
+  "ignored_anomalies": [
+    "2025-10-26_Fancy Restaurant_180.0",
+    "2025-11-17_Whole Foods_380.5",
+    "2025-12-02_Concert Tickets_250.0",
+    "2025-12-10_malatang_380.0",
+    "2025-12-10_Malatang_400.0"
+  ],
+  "ignored_recurring": [
+    "Hulu",
+    "Planet Fitness"
+  ]
+}
